@@ -98,6 +98,16 @@ create policy "Admins eliminan exámenes"
   using (public.is_admin());
 
 -- ---------------------------------------------------------------------------
+-- Permisos de la API. Los proyectos nuevos de Supabase ya no los dan solos a las tablas creadas
+-- por SQL; sin ellos el sitio recibe "permission denied". Qué filas ve cada uno lo siguen
+-- decidiendo las políticas RLS de arriba.
+-- ---------------------------------------------------------------------------
+grant select on public.exams to anon, authenticated;
+grant insert, update, delete on public.exams to authenticated;
+grant select on public.admins to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
 -- PDFs de los exámenes: descarga pública, escritura solo para admins
 -- ---------------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

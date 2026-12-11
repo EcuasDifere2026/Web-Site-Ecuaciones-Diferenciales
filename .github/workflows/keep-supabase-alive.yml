@@ -1,0 +1,47 @@
+name: Keep Supabase awake
+
+# El plan gratis de Supabase pausa el proyecto tras una semana sin actividad en la base de datos,
+# por ejemplo en vacaciones, cuando nadie entra al sitio. Esta tarea hace cada 3 días la misma
+# lectura pública que hace el sitio, así la semana sin actividad nunca llega.
+# Si la consulta falla, la ejecución queda en rojo y GitHub avisa por correo: casi siempre significa
+# que el proyecto ya está pausado y hay que restaurarlo desde el panel de Supabase.
+# Ojo: GitHub desactiva las tareas programadas de un repo con 60 días sin commits; se reactiva en
+# la pestaña Actions.
+
+on:
+  schedule:
+    # 12:00 UTC (6:00 en Costa Rica) los días 1, 4, 7, ... de cada mes
+    - cron: "0 12 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: WebSiteEcuas-App/.env.production
+          sparse-checkout-cone-mode: false
+
+      # La URL y la clave pública salen del mismo archivo que usa el sitio: si cambian, esto las sigue
+      - name: Query the exams table
+        run: |
+          env_file=WebSiteEcuas-App/.env.production
+          read_var() { grep "^$1=" "$env_file" | cut -d= -f2- | tr -d '\r"'; }
+          url=$(read_var VITE_SUPABASE_URL)
+          key=$(read_var VITE_SUPABASE_ANON_KEY)
+
+          status=$(curl --silent --show-error --output response.json --write-out '%{http_code}' \
+            --max-time 30 --retry 3 --retry-delay 10 \
+            --header "apikey: $key" \
+            "$url/rest/v1/exams?select=id&limit=1") || true
+
+          echo "Supabase respondió HTTP $status"
+          if [ "$status" != "200" ]; then
+            cat response.json || true
+            echo "::error::Supabase no respondió bien. Revisa si el proyecto está pausado en supabase.com/dashboard."
+            exit 1
+          fi
