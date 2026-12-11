@@ -6,6 +6,7 @@ import ExamView from '../components/ExamView';
 import { loadPdfViewer } from '../components/loadPdfViewer';
 import PdfPlaceholder from '../components/PdfPlaceholder';
 import { fetchExam } from '../data/examsApi';
+import { periodPath } from '../data/examOptions';
 
 export default function ExamPage() {
   const { examId } = useParams();
@@ -84,9 +85,12 @@ export default function ExamPage() {
     );
   }
 
+  // Volver lleva a la lista del periodo del examen, no a la lista por defecto
+  const backPath = periodPath(exam.year, exam.semester);
+
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar />
+      <Navbar backPath={backPath} />
 
       <main className="grow">
         {/* key distinta a la del esqueleto: React no reutiliza sus nodos y nada se mueve al llegar los datos */}
@@ -95,7 +99,7 @@ export default function ExamPage() {
 
           <div className="flex border-t border-neutral-300 pt-6 print:hidden">
             <Link
-              to="/exams"
+              to={backPath}
               className="font-semibold text-neutral-600 underline-offset-4 transition-colors duration-150 hover:text-ink hover:underline"
             >
               <span aria-hidden="true">← </span>Volver a exámenes

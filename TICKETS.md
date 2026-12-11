@@ -2,7 +2,9 @@
 
 Revisión del código de `main` (11/12/2026), solo el lado del estudiante (`/`, `/exams`, `/exam/:id`).
 Prioridad: **P1** molesta a casi todos los estudiantes · **P2** mejora clara · **P3** detalle.
-Tamaño: S (< 1 h) · M (medio día) · L (1 día o más).
+Tamaño: S (< 1 h) · M (medio día) · L (1 día o más). ✅ = hecho y publicado.
+
+**11/12/2026:** hechos I1–I4 (la tarjeta decorativa se reemplazó por accesos a cada semestre, el inicio se adaptó a celular, tablet y PC, y "Cómo funciona" pasó a "Cómo estudiar con el banco"), 1, 2, 10, 12 y 14 (créditos: profesores, desarrollador con LinkedIn, botón para reportar errores y año automático en el ©).
 
 ## Página de inicio (`/`)
 
@@ -10,10 +12,10 @@ Revisada en producción (https://web-site-ecuaciones-diferenciales.vercel.app/) 
 
 | # | Ticket | Prioridad | Tamaño |
 |---|--------|-----------|--------|
-| I1 | La tarjeta de ejemplo parece un examen real pero no hace nada | P1 | S |
-| I2 | Llegar a un examen desde el inicio en un clic | P2 | M |
-| I3 | En pantallas medianas la tarjeta ocupa una pantalla entera | P2 | S |
-| I4 | "Cómo funciona" no aporta: cambiarlo por cómo estudiar con el banco | P3 | S |
+| I1 | ✅ La tarjeta de ejemplo parece un examen real pero no hace nada | P1 | S |
+| I2 | ✅ Llegar a un examen desde el inicio en un clic | P2 | M |
+| I3 | ✅ En pantallas medianas la tarjeta ocupa una pantalla entera | P2 | S |
+| I4 | ✅ "Cómo funciona" no aporta: cambiarlo por cómo estudiar con el banco | P3 | S |
 
 ### I1. La tarjeta de ejemplo parece un examen real pero no hace nada · P1 · S
 
@@ -51,8 +53,8 @@ Revisada en producción (https://web-site-ecuaciones-diferenciales.vercel.app/) 
 
 | # | Ticket | Prioridad | Tamaño |
 |---|--------|-----------|--------|
-| 1 | Los filtros se pierden al volver de un examen | P1 | S |
-| 2 | La lista abre en 2026 · II aunque no tenga exámenes | P1 | M |
+| 1 | ✅ Los filtros se pierden al volver de un examen | P1 | S |
+| 2 | ✅ La lista abre en 2026 · II aunque no tenga exámenes | P1 | M |
 | 3 | Una URL que no existe muestra la página en blanco | P1 | S |
 | 4 | No se sabe qué periodos tienen exámenes | P2 | M |
 | 5 | Botón "Reintentar" cuando falla la carga | P2 | S |
@@ -60,11 +62,11 @@ Revisada en producción (https://web-site-ecuaciones-diferenciales.vercel.app/) 
 | 7 | En el celular no hay "Volver" arriba en el examen | P2 | S |
 | 8 | Pasar al examen anterior o siguiente del mismo periodo | P2 | M |
 | 9 | Zoom y número de página en el visor de PDF | P2 | L |
-| 10 | La descripción del sitio todavía promete "paso a paso" | P3 | S |
+| 10 | ✅ La descripción del sitio todavía promete "paso a paso" | P3 | S |
 | 11 | "Descargar" en la lista baja la solución sin avisar | P3 | S |
-| 12 | Los años están escritos a mano en el código | P3 | S |
+| 12 | ✅ Los años están escritos a mano en el código | P3 | S |
 | 13 | Dos enlaces iguales por fila en la lista | P3 | S |
-| 14 | Textos pendientes del pie de página | P3 | S |
+| 14 | ✅ Textos pendientes del pie de página | P3 | S |
 
 ---
 

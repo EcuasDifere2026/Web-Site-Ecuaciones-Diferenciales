@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-import { EXAM_NAMES, hasVariant, VARIANTS } from './examOptions';
+import { EXAM_NAMES, hasVariant, SEMESTERS, VARIANTS } from './examOptions';
 
 const PDF_BUCKET = 'exam-pdfs';
 
@@ -47,6 +47,31 @@ export async function fetchPublishedExams(year, semester) {
   if (error) throw error;
 
   return data.map(fromRow).sort(byExamOrder);
+}
+
+// Periodos con al menos un examen publicado, del más reciente al más viejo: [{ year, semester, count }]
+export async function fetchPublishedPeriods() {
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from('exams')
+    .select('year, semester')
+    .eq('status', 'published')
+    // Los mismos exámenes que muestra la lista: los que tienen al menos un PDF
+    .or('pdf_path.not.is.null,solution_pdf_path.not.is.null');
+  if (error) throw error;
+
+  const periods = new Map();
+  for (const { year, semester } of data) {
+    const key = `${year}_${semester}`;
+    const period = periods.get(key) ?? { year, semester, count: 0 };
+    period.count += 1;
+    periods.set(key, period);
+  }
+
+  return [...periods.values()].sort(
+    (a, b) => b.year - a.year || SEMESTERS.findIndex(s => s.id === b.semester) - SEMESTERS.findIndex(s => s.id === a.semester)
+  );
 }
 
 // Devuelve null si el examen no existe (o es un borrador y no hay sesión de admin)

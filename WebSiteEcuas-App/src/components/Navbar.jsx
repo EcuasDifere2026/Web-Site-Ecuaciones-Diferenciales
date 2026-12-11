@@ -5,11 +5,12 @@ const navItems = [
   { path: '/exams', label: 'Exámenes' },
 ];
 
-export default function Navbar() {
+// backPath: a dónde lleva "Volver" si la página lo sabe mejor (p. ej. el examen, a la lista de su periodo)
+export default function Navbar({ backPath: pageBackPath }) {
   const { pathname } = useLocation();
 
   // "Volver" sube un nivel: examen → lista de exámenes → inicio
-  const backPath = pathname.startsWith('/exam/') ? '/exams' : '/';
+  const backPath = pageBackPath ?? (pathname.startsWith('/exam/') ? '/exams' : '/');
   const showBack = pathname !== '/';
 
   return (

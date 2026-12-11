@@ -1,10 +1,25 @@
 // Opciones compartidas por los filtros del sitio y el formulario de administración
-export const YEARS = [2023, 2024, 2025, 2026];
+// El banco empieza en 2023 y llega hasta el año en curso, sin tener que tocar el código cada año
+const FIRST_YEAR = 2023;
+export const YEARS = Array.from(
+  { length: Math.max(new Date().getFullYear() - FIRST_YEAR + 1, 1) },
+  (_, index) => FIRST_YEAR + index
+);
 
 export const SEMESTERS = [
   { id: 'I', label: 'Semestre I' },
   { id: 'II', label: 'Semestre II' },
 ];
+
+// El semestre I va de febrero a junio; de julio en adelante es el II
+export const currentPeriod = () => {
+  const now = new Date();
+  return { year: now.getFullYear(), semester: now.getMonth() < 6 ? 'I' : 'II' };
+};
+
+// Lista de exámenes de un periodo, con los filtros en la URL para poder volver a ella o compartirla
+export const periodPath = (year, semester) =>
+  `/exams?${new URLSearchParams({ anio: year, semestre: semester })}`;
 
 export const EXAM_NAMES = [
   'Primer Parcial',
