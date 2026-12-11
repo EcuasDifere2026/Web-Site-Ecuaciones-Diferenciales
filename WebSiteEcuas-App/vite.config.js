@@ -5,5 +5,8 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   // Vercel sirve el sitio en la raíz; GitHub Pages en /<repo>/
-  base: process.env.VERCEL ? '/' : '/EcuacionesDiferencialesWebSite/',
+  // GITHUB_REPOSITORY ("dueño/repo") lo define GitHub Actions, así el base sigue el nombre del repo
+  base: !process.env.VERCEL && process.env.GITHUB_REPOSITORY
+    ? `/${process.env.GITHUB_REPOSITORY.split('/')[1]}/`
+    : '/',
 })
