@@ -4,6 +4,51 @@ Revisión del código de `main` (11/12/2026), solo el lado del estudiante (`/`, 
 Prioridad: **P1** molesta a casi todos los estudiantes · **P2** mejora clara · **P3** detalle.
 Tamaño: S (< 1 h) · M (medio día) · L (1 día o más).
 
+## Página de inicio (`/`)
+
+Revisada en producción (https://web-site-ecuaciones-diferenciales.vercel.app/) el 11/12/2026.
+
+| # | Ticket | Prioridad | Tamaño |
+|---|--------|-----------|--------|
+| I1 | La tarjeta de ejemplo parece un examen real pero no hace nada | P1 | S |
+| I2 | Llegar a un examen desde el inicio en un clic | P2 | M |
+| I3 | En pantallas medianas la tarjeta ocupa una pantalla entera | P2 | S |
+| I4 | "Cómo funciona" no aporta: cambiarlo por cómo estudiar con el banco | P3 | S |
+
+### I1. La tarjeta de ejemplo parece un examen real pero no hace nada · P1 · S
+
+**Qué pasa:** la tarjeta blanca del inicio muestra "2025 · Semestre II · Primer Parcial · Ordinario" con "Ver examen →" y "Descargar ↓", igual que la lista real. Es solo decoración (`previewExam` en `pages/Home.jsx`, con `aria-hidden`): al hacer clic no pasa nada. Es lo más llamativo de la página y lo primero que un estudiante intenta tocar.
+
+**Propuesta:** convertirla en el examen publicado más reciente, con enlaces que funcionen (ver lo lleva a `/exam/:id`, descargar baja el PDF). Si no hay ninguno o falla la carga, se queda la tarjeta decorativa pero sin textos que parezcan botones.
+
+**Listo cuando:** todo lo que en el inicio parece un enlace, lo es.
+
+### I2. Llegar a un examen desde el inicio en un clic · P2 · M
+
+**Qué pasa:** el único camino es "Ver exámenes" y luego elegir año y semestre (que hoy abre en 2026 · II, ticket 2). Quien llega a estudiar para el parcial de la semana tiene que dar varios pasos.
+
+**Propuesta:** debajo del hero, una franja "Por semestre" con los periodos que tienen exámenes (por ejemplo "2025 · II — 4 exámenes"), cada uno enlazado a `/exams?anio=2025&semestre=II`. Depende del ticket 1 (filtros en la URL) y reutiliza la consulta del ticket 4.
+
+**Listo cuando:** desde el inicio se llega a la lista de un periodo concreto con un clic.
+
+### I3. En pantallas medianas la tarjeta ocupa una pantalla entera · P2 · S
+
+**Qué pasa:** la tarjeta solo se pone al lado del título desde `lg` (1024 px). En una tablet, una laptop pequeña o el navegador a media pantalla, baja a ancho completo bajo el botón y el bloque oscuro ocupa casi dos pantallas. "Cómo funciona" queda muy abajo.
+
+**Propuesta:** limitar el ancho de la tarjeta (por ejemplo `max-w-md`) cuando está debajo, o esconder las líneas de la hoja simulada en ese tamaño.
+
+**Listo cuando:** a 960 px de ancho la tarjeta no ocupa todo el ancho y el hero cabe en una pantalla y media como mucho.
+
+### I4. "Cómo funciona" no aporta: cambiarlo por cómo estudiar con el banco · P3 · S
+
+**Qué pasa:** los tres puntos ("Exámenes anteriores", "Léelo en el sitio", "Descárgalo en PDF") repiten lo que ya dice el hero. No explican nada nuevo.
+
+**Propuesta:** usar esa sección para enseñar a estudiar con el banco y que el estudiante aproveche el selector de versión del examen: 1) elige el parcial que vas a presentar, 2) resuélvelo con la versión "Sin solución", 3) compara con "Con solución". Confirmar el texto con el profesor.
+
+---
+
+## Resto del sitio
+
 | # | Ticket | Prioridad | Tamaño |
 |---|--------|-----------|--------|
 | 1 | Los filtros se pierden al volver de un examen | P1 | S |
