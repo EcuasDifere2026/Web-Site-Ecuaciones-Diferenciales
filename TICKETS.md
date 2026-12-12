@@ -59,7 +59,7 @@ Revisión del 11/12/2026, en producción y en el código. ✅ = hecho y publicad
 | E2 | Año y semestre en un solo selector de periodo, con cantidad de exámenes | P1 | ✅ |
 | E3 | Periodos vacíos marcados (atenuados, con 0) | P2 | ✅ |
 | E4 | Un solo mensaje cuando el periodo está vacío, con enlace al periodo más cercano con exámenes | P2 | ✅ |
-| E5 | Quitar "Filtros avanzados"; lista agrupada por parcial | P2 | ✅ |
+| E5 | Lista agrupada por parcial; "Filtros avanzados" se mantiene con año, semestre, examen y tipo | P2 | ✅ |
 | E6 | Menos espacio arriba en el celular; selectores que se desplazan de lado | P2 | ✅ |
 | E7 | Etiquetas "Enunciado" / "Con solución" en cada fila | P2 | ✅ |
 | E8 | "Descargar (con solución)" cuando solo existe esa versión | P3 | ✅ |
