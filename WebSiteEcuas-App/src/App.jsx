@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'r
 import Home from './pages/Home';
 import BrowseExams from './pages/BrowseExams';
 import ExamPage from './pages/ExamPage';
+import NotFound from './pages/NotFound';
 
 // El panel de administración se descarga solo al entrar a /admin; ningún enlace del sitio lleva ahí
 const AdminApp = lazy(() => import('./admin/AdminApp'));
@@ -34,6 +35,7 @@ function App() {
             </Suspense>
           }
         />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>
   );

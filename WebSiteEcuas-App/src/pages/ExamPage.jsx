@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ExamView from '../components/ExamView';
 import { loadPdfViewer } from '../components/loadPdfViewer';
 import PdfPlaceholder from '../components/PdfPlaceholder';
 import { fetchExam } from '../data/examsApi';
-import { periodPath } from '../data/examOptions';
+import { examLabel, periodPath } from '../data/examOptions';
+import { usePageTitle } from '../components/usePageTitle';
 
 export default function ExamPage() {
   const { examId } = useParams();
+  const location = useLocation();
   // examId identifica a qué examen pertenece el resultado, para no mostrar uno viejo al navegar
   const [result, setResult] = useState({ examId: null, exam: null, failed: false });
 
@@ -35,6 +37,10 @@ export default function ExamPage() {
 
   const loading = result.examId !== examId;
   const { exam, failed } = result;
+
+  usePageTitle(
+    loading ? null : exam ? `${examLabel(exam)} · ${exam.year} ${exam.semester}` : 'Examen no encontrado'
+  );
 
   if (loading) {
     // Misma forma que el examen ya cargado, para que nada salte cuando llegan los datos
@@ -85,8 +91,10 @@ export default function ExamPage() {
     );
   }
 
-  // Volver lleva a la lista del periodo del examen, no a la lista por defecto
-  const backPath = periodPath(exam.year, exam.semester);
+  // Volver regresa a la vista de la lista desde la que se abrió (semestre o parcial); si se llegó
+  // por un enlace directo, a la lista del periodo del examen
+  const from = location.state?.from;
+  const backPath = typeof from === 'string' && from.startsWith('/exams') ? from : periodPath(exam.year, exam.semester);
 
   return (
     <div className="flex min-h-screen flex-col">

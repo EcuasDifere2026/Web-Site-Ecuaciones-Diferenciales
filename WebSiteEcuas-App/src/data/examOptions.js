@@ -17,9 +17,17 @@ export const currentPeriod = () => {
   return { year: now.getFullYear(), semester: now.getMonth() < 6 ? 'I' : 'II' };
 };
 
+// Posición de un periodo en el tiempo: sirve para ordenar y para buscar el periodo más cercano
+export const periodOrder = ({ year, semester }) => year * 2 + (semester === 'II' ? 1 : 0);
+
+export const periodLabel = ({ year, semester }) => `${year} · Semestre ${semester}`;
+
 // Lista de exámenes de un periodo, con los filtros en la URL para poder volver a ella o compartirla
 export const periodPath = (year, semester) =>
   `/exams?${new URLSearchParams({ anio: year, semestre: semester })}`;
+
+// Un parcial en todos los periodos, p. ej. todos los Segundos Parciales
+export const examNamePath = name => `/exams?${new URLSearchParams({ vista: 'parcial', parcial: name })}`;
 
 export const EXAM_NAMES = [
   'Primer Parcial',

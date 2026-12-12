@@ -49,23 +49,57 @@ Revisada en producción (https://web-site-ecuaciones-diferenciales.vercel.app/) 
 
 ---
 
+## Lista y página del examen (`/exams`, `/exam/:id`)
+
+Revisión del 11/12/2026, en producción y en el código. ✅ = hecho y publicado el mismo día.
+
+| # | Ticket | Prioridad | Estado |
+|---|--------|-----------|--------|
+| E1 | Vista "Por parcial": el mismo parcial en todos los años | P1 | ✅ |
+| E2 | Año y semestre en un solo selector de periodo, con cantidad de exámenes | P1 | ✅ |
+| E3 | Periodos vacíos marcados (atenuados, con 0) | P2 | ✅ |
+| E4 | Un solo mensaje cuando el periodo está vacío, con enlace al periodo más cercano con exámenes | P2 | ✅ |
+| E5 | Quitar "Filtros avanzados"; lista agrupada por parcial | P2 | ✅ |
+| E6 | Menos espacio arriba en el celular; selectores que se desplazan de lado | P2 | ✅ |
+| E7 | Etiquetas "Enunciado" / "Con solución" en cada fila | P2 | ✅ |
+| E8 | "Descargar (con solución)" cuando solo existe esa versión | P3 | ✅ |
+| E9 | Toda la fila abre el examen; "Descargar" aparte | P3 | ✅ |
+| E10 | Etiqueta "Nuevo" para exámenes recientes (requiere guardar la fecha de publicación) | P3 | |
+| E11 | Botón "Reintentar" si falla la carga de la lista | P2 | ✅ |
+| E12 | Página "No encontrada" para direcciones que no existen | P1 | ✅ |
+| E13 | Examen anterior / siguiente sin volver a la lista | P2 | |
+| E14 | Barra fija con versión y descarga al bajar por el PDF | P2 | |
+| E15 | Zoom e indicador "Página 2 de 4" en el visor | P2 | |
+| E16 | "Volver" visible arriba en el celular | P2 | |
+| E17 | Nombre del examen en la pestaña del navegador | P3 | ✅ |
+| E18 | Empezar a bajar el visor de PDF al apuntar o tocar una fila | P3 | ✅ |
+| E19 | Marcar "Ya lo resolví" (guardado en el navegador) y ✓ en la lista | P3 | |
+| E20 | Vercel Web Analytics para saber qué se usa | P3 | |
+
+Notas:
+- "Volver" desde un examen regresa a la vista desde la que se abrió (semestre o parcial).
+- Los filtros viejos `examen` y `tipo` de la URL ya no existen; la vista por parcial los reemplaza.
+- Cubre los tickets 3, 4, 5, 6, 8, 11 y 13 de la sección "Resto del sitio" (8 → E13, 9 → E15, 7 → E16).
+
+---
+
 ## Resto del sitio
 
 | # | Ticket | Prioridad | Tamaño |
 |---|--------|-----------|--------|
 | 1 | ✅ Los filtros se pierden al volver de un examen | P1 | S |
 | 2 | ✅ La lista abre en 2026 · II aunque no tenga exámenes | P1 | M |
-| 3 | Una URL que no existe muestra la página en blanco | P1 | S |
-| 4 | No se sabe qué periodos tienen exámenes | P2 | M |
-| 5 | Botón "Reintentar" cuando falla la carga | P2 | S |
-| 6 | El título de la pestaña es siempre el mismo | P2 | S |
+| 3 | ✅ Una URL que no existe muestra la página en blanco | P1 | S |
+| 4 | ✅ No se sabe qué periodos tienen exámenes | P2 | M |
+| 5 | ✅ Botón "Reintentar" cuando falla la carga | P2 | S |
+| 6 | ✅ El título de la pestaña es siempre el mismo | P2 | S |
 | 7 | En el celular no hay "Volver" arriba en el examen | P2 | S |
 | 8 | Pasar al examen anterior o siguiente del mismo periodo | P2 | M |
 | 9 | Zoom y número de página en el visor de PDF | P2 | L |
 | 10 | ✅ La descripción del sitio todavía promete "paso a paso" | P3 | S |
-| 11 | "Descargar" en la lista baja la solución sin avisar | P3 | S |
+| 11 | ✅ "Descargar" en la lista baja la solución sin avisar | P3 | S |
 | 12 | ✅ Los años están escritos a mano en el código | P3 | S |
-| 13 | Dos enlaces iguales por fila en la lista | P3 | S |
+| 13 | ✅ Dos enlaces iguales por fila en la lista | P3 | S |
 | 14 | ✅ Textos pendientes del pie de página | P3 | S |
 
 ---

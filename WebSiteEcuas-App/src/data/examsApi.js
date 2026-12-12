@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-import { EXAM_NAMES, hasVariant, SEMESTERS, VARIANTS } from './examOptions';
+import { EXAM_NAMES, hasVariant, periodOrder, VARIANTS } from './examOptions';
 
 const PDF_BUCKET = 'exam-pdfs';
 
@@ -33,20 +33,21 @@ const byExamOrder = (a, b) =>
   EXAM_NAMES.indexOf(a.name) - EXAM_NAMES.indexOf(b.name) ||
   VARIANTS.indexOf(a.variant) - VARIANTS.indexOf(b.variant);
 
-export async function fetchPublishedExams(year, semester) {
+// Todos los exámenes publicados con algún PDF, del periodo más reciente al más viejo y, dentro
+// de cada periodo, en el orden del curso. Son pocas decenas de filas: la lista las pide una vez
+// y cambia de semestre o de parcial sin volver a consultar.
+export async function fetchAllPublishedExams() {
   if (!supabase) return [];
 
   const { data, error } = await supabase
     .from('exams')
     .select('*')
     .eq('status', 'published')
-    .eq('year', year)
-    .eq('semester', semester)
     // Un examen sin ningún PDF no tiene nada que mostrar en el banco; basta con una de las dos versiones
     .or('pdf_path.not.is.null,solution_pdf_path.not.is.null');
   if (error) throw error;
 
-  return data.map(fromRow).sort(byExamOrder);
+  return data.map(fromRow).sort((a, b) => periodOrder(b) - periodOrder(a) || byExamOrder(a, b));
 }
 
 // Periodos con al menos un examen publicado, del más reciente al más viejo: [{ year, semester, count }]
@@ -69,9 +70,7 @@ export async function fetchPublishedPeriods() {
     periods.set(key, period);
   }
 
-  return [...periods.values()].sort(
-    (a, b) => b.year - a.year || SEMESTERS.findIndex(s => s.id === b.semester) - SEMESTERS.findIndex(s => s.id === a.semester)
-  );
+  return [...periods.values()].sort((a, b) => periodOrder(b) - periodOrder(a));
 }
 
 // Devuelve null si el examen no existe (o es un borrador y no hay sesión de admin)

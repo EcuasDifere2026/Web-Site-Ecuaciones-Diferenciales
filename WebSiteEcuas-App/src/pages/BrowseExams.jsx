@@ -2,146 +2,268 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import YearSelector from '../components/YearSelector';
-import SemesterSelector from '../components/SemesterSelector';
-import FilterSelector from '../components/FilterSelector';
-import ExamTypeList from '../components/ExamTypeList';
+import ChoiceChips from '../components/ChoiceChips';
+import ExamRow from '../components/ExamRow';
 import MathLoader from '../components/MathLoader';
-import { currentPeriod, EXAM_NAMES, hasVariant, SEMESTERS, VARIANTS } from '../data/examOptions';
-import { fetchPublishedPeriods } from '../data/examsApi';
+import { usePageTitle } from '../components/usePageTitle';
+import { EXAM_NAMES, hasVariant, periodLabel, periodOrder, SEMESTERS } from '../data/examOptions';
+import { fetchAllPublishedExams } from '../data/examsApi';
 
-// Los filtros viven en la URL (/exams?anio=2025&semestre=II&examen=...): al volver de un examen,
-// recargar o compartir el enlace se ve la misma lista
-const pick = (value, options) => (options.includes(value) ? value : 'Todos');
+// Dos formas de buscar, guardadas en la URL para poder volver o compartir el enlace:
+//   Por semestre: /exams?anio=2025&semestre=II  → los exámenes de ese periodo, agrupados por parcial
+//   Por parcial:  /exams?vista=parcial&parcial=Segundo+Parcial → ese parcial en todos los periodos
+const VIEWS = [
+  { value: 'periodo', label: 'Por semestre' },
+  { value: 'parcial', label: 'Por parcial' },
+];
+
+const periodKey = ({ year, semester }) => `${year}-${semester}`;
+
+// Agrupa una lista ya ordenada sin cambiar el orden: [{ key, items }]
+function groupBy(items, keyOf) {
+  const groups = [];
+  for (const item of items) {
+    const key = keyOf(item);
+    if (groups.at(-1)?.key !== key) groups.push({ key, items: [] });
+    groups.at(-1).items.push(item);
+  }
+  return groups;
+}
+
+function GroupHeading({ children, count }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 border-b border-ink pb-2.5">
+      <h3 className="font-display text-heading font-semibold text-ink">{children}</h3>
+      <span className="font-sans tabular-nums text-small text-neutral-500">
+        {count === 1 ? '1 examen' : `${count} exámenes`}
+      </span>
+    </div>
+  );
+}
+
+function Message({ children }) {
+  return <div className="border-y border-neutral-300 py-12 text-neutral-600">{children}</div>;
+}
 
 export default function BrowseExams() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [result, setResult] = useState({ status: 'loading', exams: [] });
+  const [attempt, setAttempt] = useState(0);
 
-  const year = Number(searchParams.get('anio'));
-  const semester = searchParams.get('semestre');
-  const hasPeriod = Number.isInteger(year) && year > 0 && SEMESTERS.some(s => s.id === semester);
-  const selectedName = pick(searchParams.get('examen'), EXAM_NAMES);
-  const selectedVariant = pick(searchParams.get('tipo'), VARIANTS);
+  usePageTitle('Exámenes');
 
-  const [showAdvanced, setShowAdvanced] = useState(selectedName !== 'Todos' || selectedVariant !== 'Todos');
-
-  // Sin periodo en la URL se abre el más reciente que tenga exámenes, no uno que quizá esté vacío
   useEffect(() => {
-    if (hasPeriod) return;
     let cancelled = false;
-
-    const openPeriod = ({ year, semester }) => {
-      if (cancelled) return;
-      setSearchParams(
-        params => {
-          params.set('anio', year);
-          params.set('semestre', semester);
-          return params;
-        },
-        { replace: true }
-      );
-    };
-
-    fetchPublishedPeriods()
-      .then(periods => openPeriod(periods[0] ?? currentPeriod()))
-      .catch(() => openPeriod(currentPeriod()));
-
+    fetchAllPublishedExams()
+      .then(exams => !cancelled && setResult({ status: 'ready', exams }))
+      .catch(() => !cancelled && setResult({ status: 'failed', exams: [] }));
     return () => {
       cancelled = true;
     };
-  }, [hasPeriod, setSearchParams]);
+  }, [attempt]);
 
-  // Cambiar un filtro reemplaza la entrada del historial: "atrás" sale de la lista, no deshace filtros
-  const setParam = (key, value) =>
+  const retry = () => {
+    setResult({ status: 'loading', exams: [] });
+    setAttempt(count => count + 1);
+  };
+
+  // Cambiar de vista o de opción reemplaza la entrada del historial: "atrás" sale de la lista
+  const updateParams = values =>
     setSearchParams(
-      params => {
-        if (value === 'Todos') params.delete(key);
-        else params.set(key, value);
+      () => {
+        const params = new URLSearchParams();
+        for (const [key, value] of Object.entries(values)) params.set(key, value);
         return params;
       },
       { replace: true }
     );
 
-  // La reposición no tiene tipo: con ese examen elegido el filtro de tipo se esconde y no se aplica
-  const showVariant = hasVariant(selectedName);
-  const variant = showVariant ? selectedVariant : 'Todos';
+  const { exams } = result;
+  const view = searchParams.get('vista') === 'parcial' ? 'parcial' : 'periodo';
+
+  // --- Por semestre ---
+  const periods = groupBy(exams, periodKey).map(group => ({
+    ...group.items[0],
+    key: group.key,
+    count: group.items.length,
+  }));
+  const urlPeriod = { year: Number(searchParams.get('anio')), semester: searchParams.get('semestre') };
+  const urlPeriodValid = Number.isInteger(urlPeriod.year) && SEMESTERS.some(s => s.id === urlPeriod.semester);
+  // Sin periodo en la URL se abre el más reciente que tenga exámenes
+  const selectedPeriod = urlPeriodValid ? urlPeriod : periods[0];
+  const periodOptions = periods.map(period => ({ value: period.key, label: periodLabel(period), count: period.count }));
+  // Un periodo vacío pedido por enlace también aparece, para que se vea cuál está elegido
+  if (selectedPeriod && !periods.some(period => period.key === periodKey(selectedPeriod))) {
+    periodOptions.push({ value: periodKey(selectedPeriod), label: periodLabel(selectedPeriod), count: 0 });
+    periodOptions.sort((a, b) => b.value.localeCompare(a.value, 'es', { numeric: true }));
+  }
+  const periodExams = selectedPeriod ? exams.filter(exam => periodKey(exam) === periodKey(selectedPeriod)) : [];
+  // Periodo con exámenes más cercano al elegido, para sugerirlo cuando el elegido está vacío
+  const nearestPeriod =
+    selectedPeriod &&
+    periods.reduce(
+      (best, period) =>
+        !best ||
+        Math.abs(periodOrder(period) - periodOrder(selectedPeriod)) <
+          Math.abs(periodOrder(best) - periodOrder(selectedPeriod))
+          ? period
+          : best,
+      null
+    );
+
+  // --- Por parcial ---
+  const nameOptions = EXAM_NAMES.map(name => ({
+    value: name,
+    label: name,
+    count: exams.filter(exam => exam.name === name).length,
+  }));
+  const urlName = searchParams.get('parcial');
+  const selectedName = EXAM_NAMES.includes(urlName)
+    ? urlName
+    : (nameOptions.find(option => option.count > 0)?.value ?? EXAM_NAMES[0]);
+  const nameExams = exams.filter(exam => exam.name === selectedName);
+
+  const selectPeriod = key => {
+    const [year, semester] = key.split('-');
+    updateParams({ anio: year, semestre: semester });
+  };
+
+  const selectView = value =>
+    value === 'parcial'
+      ? updateParams({ vista: 'parcial', parcial: selectedName })
+      : selectedPeriod
+        ? updateParams({ anio: selectedPeriod.year, semestre: selectedPeriod.semester })
+        : updateParams({});
+
+  let content;
+  if (result.status === 'loading') {
+    content = <MathLoader label="Cargando exámenes…" className="border-y border-neutral-300 py-12" />;
+  } else if (result.status === 'failed') {
+    content = (
+      <Message>
+        <p>No se pudieron cargar los exámenes. Revisa tu conexión e inténtalo de nuevo.</p>
+        <button
+          type="button"
+          onClick={retry}
+          className="mt-4 rounded-control bg-ink px-5 py-2.5 text-small font-semibold text-white transition-colors duration-150 hover:bg-neutral-700"
+        >
+          Reintentar
+        </button>
+      </Message>
+    );
+  } else if (exams.length === 0) {
+    content = (
+      <Message>
+        <p>Todavía no hay exámenes publicados. Vuelve pronto.</p>
+      </Message>
+    );
+  } else if (view === 'periodo') {
+    content = (
+      <>
+        <ChoiceChips
+          label="Semestre"
+          options={periodOptions}
+          selected={selectedPeriod && periodKey(selectedPeriod)}
+          onSelect={selectPeriod}
+        />
+        <div className="mt-8">
+          {periodExams.length === 0 ? (
+            <Message>
+              <p>Aún no hay exámenes de {periodLabel(selectedPeriod)}.</p>
+              {nearestPeriod && (
+                <button
+                  type="button"
+                  onClick={() => selectPeriod(nearestPeriod.key)}
+                  className="mt-3 font-semibold text-accent underline-offset-4 hover:underline"
+                >
+                  Ver {periodLabel(nearestPeriod)} ({nearestPeriod.count}) →
+                </button>
+              )}
+            </Message>
+          ) : (
+            <div className="space-y-10">
+              {groupBy(periodExams, exam => exam.name).map(group => (
+                <section key={group.key}>
+                  <GroupHeading count={group.items.length}>{group.key}</GroupHeading>
+                  <ul>
+                    {group.items.map(exam => (
+                      <ExamRow
+                        key={exam.id}
+                        exam={exam}
+                        title={hasVariant(exam.name) ? exam.variant : 'Reposición'}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
+        </div>
+      </>
+    );
+  } else {
+    content = (
+      <>
+        <ChoiceChips label="Parcial" options={nameOptions} selected={selectedName} onSelect={name => updateParams({ vista: 'parcial', parcial: name })} />
+        <div className="mt-8">
+          {nameExams.length === 0 ? (
+            <Message>
+              <p>Aún no hay exámenes de {selectedName}.</p>
+            </Message>
+          ) : (
+            <div className="space-y-10">
+              {groupBy(nameExams, periodKey).map(group => (
+                <section key={group.key}>
+                  <GroupHeading count={group.items.length}>{periodLabel(group.items[0])}</GroupHeading>
+                  <ul>
+                    {group.items.map(exam => (
+                      <ExamRow
+                        key={exam.id}
+                        exam={exam}
+                        title={hasVariant(exam.name) ? exam.variant : 'Reposición'}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
+        </div>
+      </>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
 
       <main className="grow">
-        <div className="mx-auto max-w-page px-gutter pb-section pt-section-sm">
-          <h1 className="font-display text-title font-semibold text-ink">
-            Selecciona un examen
-          </h1>
-          <p className="mt-3 max-w-prose text-neutral-600">
-            Elige el año y el semestre para ver los exámenes disponibles.
+        <div className="mx-auto max-w-page px-gutter pb-section pt-8 sm:pt-section-sm">
+          <h1 className="font-display text-title font-semibold text-ink">Exámenes</h1>
+          <p className="mt-2 max-w-prose text-neutral-600 sm:mt-3">
+            Búscalos por semestre, o por parcial para practicar el mismo examen de varios años.
           </p>
 
-          {!hasPeriod ? (
-            <MathLoader label="Buscando los exámenes más recientes…" className="mt-10 border-y border-neutral-300 py-12" />
-          ) : (
-            <>
-              {/* Filtros: año y semestre */}
-              <div className="mt-10 border-y border-neutral-300 py-6">
-                <div className="flex flex-wrap gap-x-10 gap-y-5">
-                  <YearSelector selectedYear={year} onSelectYear={value => setParam('anio', value)} />
-                  <SemesterSelector
-                    selectedSemester={semester}
-                    onSelectSemester={value => setParam('semestre', value)}
-                  />
-                </div>
+          {/* Vista: por semestre o por parcial */}
+          <div className="mt-6 flex border-b border-neutral-300 sm:mt-8" role="group" aria-label="Buscar exámenes">
+            {VIEWS.map(option => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => selectView(option.value)}
+                aria-pressed={view === option.value}
+                className={`-mb-px border-b-2 px-4 py-3 text-small font-semibold transition-colors duration-150 ${
+                  view === option.value
+                    ? 'border-accent text-accent'
+                    : 'border-transparent text-neutral-500 hover:text-ink'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
 
-                {/* Filtros avanzados: qué examen (parcial o reposición) y de qué tipo */}
-                <div className="mt-5 border-t border-neutral-200 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => setShowAdvanced(!showAdvanced)}
-                    aria-expanded={showAdvanced}
-                    className="flex items-center gap-2 text-small font-semibold text-neutral-600 transition-colors duration-150 hover:text-ink"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`text-caption transition-transform duration-150 ${showAdvanced ? 'rotate-90' : ''}`}
-                    >
-                      ▶
-                    </span>
-                    Filtros avanzados
-                    {[selectedName, variant]
-                      .filter(choice => choice !== 'Todos')
-                      .map(choice => (
-                        <span key={choice} className="rounded-pill bg-accent/10 px-2 py-0.5 text-caption text-accent">
-                          {choice}
-                        </span>
-                      ))}
-                  </button>
-
-                  {showAdvanced && (
-                    <div className="mt-4 flex flex-wrap gap-x-10 gap-y-5">
-                      <FilterSelector
-                        title="Examen"
-                        options={EXAM_NAMES}
-                        selected={selectedName}
-                        onSelect={value => setParam('examen', value)}
-                      />
-                      {showVariant && (
-                        <FilterSelector
-                          title="Tipo"
-                          options={VARIANTS}
-                          selected={selectedVariant}
-                          onSelect={value => setParam('tipo', value)}
-                        />
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Lista de exámenes */}
-              <ExamTypeList year={year} semester={semester} name={selectedName} variant={variant} />
-            </>
-          )}
+          <div className="mt-6">{content}</div>
         </div>
       </main>
 

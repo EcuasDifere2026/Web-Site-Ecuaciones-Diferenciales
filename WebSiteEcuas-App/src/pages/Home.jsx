@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { periodPath } from '../data/examOptions';
 import { fetchPublishedPeriods } from '../data/examsApi';
+import { usePageTitle } from '../components/usePageTitle';
 
 // Cómo sacarle provecho al banco: practicar sin la solución y compararla al final
 const studySteps = [
@@ -97,6 +98,8 @@ function PeriodShortcuts() {
 }
 
 export default function Home() {
+  usePageTitle(null);
+
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
