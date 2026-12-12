@@ -34,16 +34,22 @@ export const EXAM_NAMES = [
   'Segundo Parcial',
   'Tercer Parcial',
   'Examen de Reposición',
+  'Examen por Suficiencia',
 ];
 
 export const VARIANTS = ['Ordinario', 'Extraordinario'];
 
-// El examen de reposición se hace una sola vez por semestre: no tiene tipo que elegir ni mostrar.
-// Se guarda con este tipo fijo, así la regla de no repetir exámenes permite uno por semestre.
-export const MAKEUP_EXAM = 'Examen de Reposición';
-export const MAKEUP_VARIANT = 'Reposición';
+// La reposición y la suficiencia se hacen una sola vez por semestre: no tienen tipo que elegir ni
+// mostrar. Se guardan con un tipo fijo, así la regla de no repetir exámenes permite uno por semestre.
+const FIXED_VARIANTS = {
+  'Examen de Reposición': 'Reposición',
+  'Examen por Suficiencia': 'Suficiencia',
+};
 
-export const hasVariant = name => name !== MAKEUP_EXAM;
+export const hasVariant = name => !(name in FIXED_VARIANTS);
 
-// "Primer Parcial Ordinario", o solo "Examen de Reposición"
+// Tipo con el que se guarda un examen sin tipo ("Reposición", "Suficiencia")
+export const fixedVariant = name => FIXED_VARIANTS[name];
+
+// "Primer Parcial Ordinario", o solo "Examen de Reposición" / "Examen por Suficiencia"
 export const examLabel = exam => (hasVariant(exam.name) ? `${exam.name} ${exam.variant}` : exam.name);

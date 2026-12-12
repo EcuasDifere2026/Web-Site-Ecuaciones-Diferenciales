@@ -6,7 +6,7 @@ import ChoiceChips from '../components/ChoiceChips';
 import ExamRow from '../components/ExamRow';
 import MathLoader from '../components/MathLoader';
 import { usePageTitle } from '../components/usePageTitle';
-import { EXAM_NAMES, hasVariant, periodLabel, periodOrder, SEMESTERS } from '../data/examOptions';
+import { EXAM_NAMES, fixedVariant, hasVariant, periodLabel, periodOrder, SEMESTERS } from '../data/examOptions';
 import { fetchAllPublishedExams } from '../data/examsApi';
 
 // Dos formas de buscar, guardadas en la URL para poder volver o compartir el enlace:
@@ -14,7 +14,7 @@ import { fetchAllPublishedExams } from '../data/examsApi';
 //   Por parcial:  /exams?vista=parcial&parcial=Segundo+Parcial → ese parcial en todos los periodos
 const VIEWS = [
   { value: 'periodo', label: 'Por semestre' },
-  { value: 'parcial', label: 'Por parcial' },
+  { value: 'parcial', label: 'Por examen' },
 ];
 
 const periodKey = ({ year, semester }) => `${year}-${semester}`;
@@ -190,7 +190,7 @@ export default function BrowseExams() {
                       <ExamRow
                         key={exam.id}
                         exam={exam}
-                        title={hasVariant(exam.name) ? exam.variant : 'Reposición'}
+                        title={hasVariant(exam.name) ? exam.variant : fixedVariant(exam.name)}
                       />
                     ))}
                   </ul>
@@ -204,7 +204,7 @@ export default function BrowseExams() {
   } else {
     content = (
       <>
-        <ChoiceChips label="Parcial" options={nameOptions} selected={selectedName} onSelect={name => updateParams({ vista: 'parcial', parcial: name })} />
+        <ChoiceChips label="Examen" options={nameOptions} selected={selectedName} onSelect={name => updateParams({ vista: 'parcial', parcial: name })} />
         <div className="mt-8">
           {nameExams.length === 0 ? (
             <Message>
@@ -220,7 +220,7 @@ export default function BrowseExams() {
                       <ExamRow
                         key={exam.id}
                         exam={exam}
-                        title={hasVariant(exam.name) ? exam.variant : 'Reposición'}
+                        title={hasVariant(exam.name) ? exam.variant : fixedVariant(exam.name)}
                       />
                     ))}
                   </ul>
@@ -241,7 +241,7 @@ export default function BrowseExams() {
         <div className="mx-auto max-w-page px-gutter pb-section pt-8 sm:pt-section-sm">
           <h1 className="font-display text-title font-semibold text-ink">Exámenes</h1>
           <p className="mt-2 max-w-prose text-neutral-600 sm:mt-3">
-            Búscalos por semestre, o por parcial para practicar el mismo examen de varios años.
+            Búscalos por semestre, o por examen (parcial, reposición o suficiencia) para practicar el mismo de varios años.
           </p>
 
           {/* Vista: por semestre o por parcial */}

@@ -7,7 +7,7 @@ import {
   EXAM_NAMES,
   examLabel,
   hasVariant,
-  MAKEUP_VARIANT,
+  fixedVariant,
   SEMESTERS,
   VARIANTS,
   YEARS,
@@ -248,10 +248,10 @@ export default function ExamEditor({ initialExam }) {
                 label="Examen"
                 value={exam.name}
                 onChange={value =>
-                  // La reposición no tiene tipo: se fija sola; al volver a un parcial se elige de nuevo
+                  // Reposición y suficiencia no tienen tipo: se fija solo; al volver a un parcial se elige de nuevo
                   updateExam({
                     name: value,
-                    variant: hasVariant(value) ? (hasVariant(exam.name) ? exam.variant : VARIANTS[0]) : MAKEUP_VARIANT,
+                    variant: hasVariant(value) ? (hasVariant(exam.name) ? exam.variant : VARIANTS[0]) : fixedVariant(value),
                   })
                 }
                 options={EXAM_NAMES.map(name => ({ value: name, label: name }))}
